@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<!-- ==========================================================
+     VORIX CASH – der Währungsrechner im Vorix-Design
+     © 2026 Ibralox37 / VORIX – WE CREATE GAMES
+
+     Gebaut am 08.12.2026. Zwei Währungen wählen, Betrag eintippen,
+     fertig. Die Kurse kommen einmal am Tag frisch aus dem Internet
+     (kostenlos, ohne Anmeldung) und werden im Browser gemerkt.
+
+     Dateien: index.html (diese Seite), manifest.json, symbol.svg,
+     icon-192.png, icon-512.png, apple-touch-icon.png.
+     Selbsttest: index.html?selbsttest
+========================================================== -->
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://cdn.jsdelivr.net https://latest.currency-api.pages.dev https://open.er-api.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>VORIX CASH – Währungsrechner</title>
+<meta name="description" content="VORIX CASH: der kostenlose Währungsrechner. Zwei Währungen wählen, Betrag eintippen, fertig. Euro, US-Dollar, Türkische Lira und über 140 weitere Währungen mit Kursen von heute.">
+<link rel="canonical" href="https://ibralox37.github.io/vorix-cash/">
+<link rel="icon" type="image/svg+xml" href="symbol.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#03070d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vorix Cash">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:site_name" content="VORIX – WE CREATE GAMES">
+<meta property="og:title" content="VORIX CASH – Währungsrechner">
+<meta property="og:description" content="Zwei Währungen wählen, Betrag eintippen, fertig. Über 140 Währungen mit Kursen von heute. Kostenlos.">
+<meta property="og:image" content="https://ibralox37.github.io/vorix-cash/icon-512.png">
+<meta property="og:url" content="https://ibralox37.github.io/vorix-cash/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{ "@context": "https://schema.org", "@type": "WebApplication", "name": "VORIX CASH", "url": "https://ibralox37.github.io/vorix-cash/",
+  "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "inLanguage": "de",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "publisher": { "@type": "Organization", "name": "VORIX – WE CREATE GAMES", "url": "https://ibralox37.github.io/" } }
+</script>
+<style>
+/* ============ Grund-Design „Vorix Blau" (wie VORIX HQ) ============ */
+:root {
+  --blau: #00aaff; --blau-tief: #0a5cff; --hell: #8fdcff; --dunkel: #03070d; --karte: #0a1424; --linie: rgba(120,190,255,.14);
+  --gruen: #2fcf78; --gelb: #ffc83d; --rot: #ff6b7c;
+  --orbitron: "Orbitron", "Rajdhani", Arial, sans-serif; --rajdhani: "Rajdhani", "Segoe UI", Arial, sans-serif;
+  --weich: cubic-bezier(.16,1,.3,1);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; }
+body {
+  color: #fff; font-family: var(--rajdhani); font-size: 18px; line-height: 1.45; min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
+  background: radial-gradient(900px 620px at 50% -12%, rgba(0,120,255,.26), transparent 62%), radial-gradient(700px 520px at 105% 108%, rgba(10,92,255,.16), transparent 60%), var(--dunkel);
+  background-attachment: fixed;
+}
+button { font-family: inherit; color: inherit; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+.app { max-width: 520px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom)); }
+
+/* Kopf */
+.kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.marke { display: flex; align-items: center; gap: 10px; font-family: var(--orbitron); font-weight: 900; letter-spacing: .16em; font-size: 17px; }
+.marke svg { width: 30px; height: 30px; filter: drop-shadow(0 0 7px rgba(0,170,255,.8)); }
+.marke b { color: var(--blau); }
+.rund { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(140,200,255,.25); background: rgba(255,255,255,.05); cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; transition: transform .6s var(--weich), border-color .25s, background .25s; }
+.rund:hover { border-color: var(--blau); background: rgba(0,150,255,.14); }
+.rund.dreht { animation: drehen 0.9s linear infinite; }
+@keyframes drehen { to { transform: rotate(360deg); } }
+
+/* Der Rechner */
+.rechner { position: relative; border-radius: 26px; padding: 16px; background: linear-gradient(165deg, #0e1b31, #070d18 72%); border: 1px solid var(--linie); box-shadow: 0 24px 70px rgba(0,0,0,.5), 0 0 60px rgba(0,120,255,.08); animation: rein .7s var(--weich) both; }
+@keyframes rein { from { opacity: 0; transform: translateY(26px) scale(.98); } }
+.feld { padding: 12px 14px 12px 12px; border-radius: 20px; background: rgba(3,8,16,.6); border: 1px solid var(--linie); transition: border-color .25s, box-shadow .25s; }
+.feld:focus-within { border-color: var(--blau); box-shadow: 0 0 0 3px rgba(0,170,255,.16); }
+.feld small { display: block; font-family: var(--orbitron); font-size: 10px; letter-spacing: .3em; color: var(--hell); opacity: .8; margin: 0 0 8px 4px; }
+.reihe { display: flex; align-items: center; gap: 10px; }
+.wahl { display: flex; align-items: center; gap: 9px; padding: 6px 12px 6px 6px; border-radius: 30px; background: rgba(255,255,255,.06); border: 1px solid rgba(140,200,255,.22); cursor: pointer; flex-shrink: 0; transition: border-color .25s, background .25s, transform .3s var(--weich); }
+.wahl:hover { border-color: var(--blau); background: rgba(0,150,255,.14); }
+.wahl:active { transform: scale(.96); }
+.wahl .code { font-family: var(--orbitron); font-weight: 900; font-size: 18px; letter-spacing: .06em; }
+.wahl .pfeil { opacity: .55; font-size: 11px; }
+.flagge { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 25px; line-height: 1; background: #0b1626; border: 1px solid rgba(255,255,255,.14); flex-shrink: 0; overflow: hidden; }
+.keine-flaggen .flagge { font-family: var(--orbitron); font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--hell); }
+.zahl { flex: 1; min-width: 0; width: 100%; background: none; border: 0; outline: none; color: #fff; text-align: right; font-family: var(--orbitron); font-weight: 900; font-size: clamp(26px, 8.4vw, 40px); padding: 0; }
+output.zahl { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: linear-gradient(180deg, #fff, #8ecfff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+output.zahl.klein { font-size: clamp(20px, 6.2vw, 30px); }
+output.zahl.winzig { font-size: clamp(16px, 4.8vw, 23px); }
+.unter { margin: 6px 4px 0; font-size: 15px; color: rgba(255,255,255,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tausch { display: flex; align-items: center; justify-content: center; margin: -13px auto; position: relative; z-index: 2; width: 50px; height: 50px; border-radius: 50%; cursor: pointer; font-size: 22px; font-weight: 700;
+  background: linear-gradient(100deg, #0757c9, var(--blau)); border: 4px solid #0b1525; box-shadow: 0 8px 26px rgba(0,120,255,.5); transition: transform .5s var(--weich), box-shadow .25s; }
+.tausch:hover { box-shadow: 0 8px 34px rgba(0,160,255,.8); }
+.satz { text-align: center; margin: 18px 6px 2px; font-size: 20px; font-weight: 600; }
+.satz b { color: var(--hell); }
+.kurs { text-align: center; font-family: var(--orbitron); font-size: 12px; letter-spacing: .12em; color: rgba(255,255,255,.6); margin-top: 6px; }
+.stand { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: 14px; color: rgba(255,255,255,.55); text-align: center; }
+.stand i { width: 8px; height: 8px; border-radius: 50%; background: var(--gelb); box-shadow: 0 0 10px var(--gelb); flex-shrink: 0; }
+.stand.frisch i { background: var(--gruen); box-shadow: 0 0 10px var(--gruen); }
+.stand.fehler i { background: var(--rot); box-shadow: 0 0 10px var(--rot); }
+
+/* Schnell-Beträge */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 16px 2px 6px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips button { flex-shrink: 0; padding: 9px 16px; border-radius: 30px; border: 1px solid rgba(140,200,255,.22); background: rgba(255,255,255,.04); cursor: pointer; font-family: var(--orbitron); font-size: 13px; font-weight: 700; letter-spacing: .06em; transition: background .2s, border-color .2s, transform .3s var(--weich); }
+.chips button:hover { border-color: var(--blau); background: rgba(0,150,255,.16); }
+.chips button:active { transform: scale(.93); }
+
+/* Auf einen Blick */
+.titel { font-family: var(--orbitron); font-size: 12px; letter-spacing: .34em; color: var(--blau); display: flex; align-items: center; gap: 12px; margin: 24px 2px 12px; min-width: 0; overflow-wrap: anywhere; }
+.titel::before { flex-shrink: 0; }
+.satz { overflow-wrap: anywhere; }
+.titel::before { content: ""; width: 26px; height: 1px; background: var(--blau); box-shadow: 0 0 8px var(--blau); }
+.blick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.blick button { min-width: 0; }
+.blick button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 14px 10px 10px; border-radius: 18px; background: rgba(255,255,255,.035); border: 1px solid var(--linie); cursor: pointer; transition: border-color .25s, background .25s, transform .4s var(--weich); animation: rein .6s var(--weich) both; animation-delay: var(--verz, 0s); }
+.blick button:hover { border-color: rgba(0,170,255,.5); background: rgba(0,150,255,.09); transform: translateX(4px); }
+.blick .wer { flex: 1 1 34%; min-width: 0; }
+.blick .wer b { display: block; font-family: var(--orbitron); font-size: 14px; letter-spacing: .06em; }
+.blick .wer span { display: block; font-size: 14px; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.blick .wert { font-family: var(--orbitron); font-weight: 700; font-size: 16px; color: var(--hell); white-space: nowrap; min-width: 0; max-width: 58%; overflow: hidden; text-overflow: ellipsis; }   /* riesige Zahlen werden abgekürzt statt über den Rand zu ragen */
+
+/* Vorix-Werbung und Fuß */
+.werbung { display: block; text-align: center; text-decoration: none; margin: 26px 0 0; padding: 15px 14px; border-radius: 16px; font-family: var(--orbitron); font-size: 13px; font-weight: 700; letter-spacing: .14em; background: rgba(255,255,255,.04); border: 1px solid rgba(140,200,255,.28); transition: border-color .25s, box-shadow .25s; }
+.werbung:hover { border-color: var(--blau); box-shadow: 0 0 26px rgba(0,170,255,.25); }
+footer { margin-top: 22px; font-size: 13.5px; color: rgba(255,255,255,.45); text-align: center; line-height: 1.5; }
+footer a { color: rgba(170,215,255,.8); }
+footer p { margin: 0 0 8px; }
+#selbsttest { margin-top: 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--linie); font-size: 14px; text-align: left; white-space: pre-wrap; }
+
+/* Auswahl-Blatt */
+.auswahl { position: fixed; inset: 0; z-index: 50; background: rgba(2,5,10,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; animation: einblenden .25s both; }
+@keyframes einblenden { from { opacity: 0; } }
+.blatt { width: min(100%, 560px); height: min(90vh, 780px); height: min(90dvh, 780px); background: linear-gradient(170deg, #0e1b31, #070d18 60%); border: 1px solid var(--linie); border-bottom: 0; border-radius: 26px 26px 0 0; display: flex; flex-direction: column; animation: hoch .45s var(--weich) both; box-shadow: 0 -20px 80px rgba(0,0,0,.6); }
+@keyframes hoch { from { transform: translateY(60%); opacity: .4; } }
+.blatt-kopf { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 8px 20px; }
+.blatt-kopf h2 { margin: 0; font-family: var(--orbitron); font-size: 16px; letter-spacing: .14em; }
+.suche { margin: 6px 16px 10px; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(140,200,255,.25); background: rgba(3,8,16,.7); color: #fff; font-family: var(--rajdhani); font-size: 18px; font-weight: 600; outline: none; }
+.suche:focus { border-color: var(--blau); box-shadow: 0 0 0 3px rgba(0,170,255,.16); }
+.liste { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 10px calc(16px + env(safe-area-inset-bottom)); }
+.liste h3 { margin: 12px 10px 6px; font-family: var(--orbitron); font-size: 10px; letter-spacing: .3em; color: var(--blau); }
+.liste button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 9px 10px; border-radius: 16px; background: none; border: 1px solid transparent; cursor: pointer; }
+.liste button:hover, .liste button:focus-visible { background: rgba(0,150,255,.1); border-color: rgba(0,170,255,.35); outline: none; }
+.liste button.gewaehlt { background: rgba(0,150,255,.16); border-color: var(--blau); }
+.liste .wer { flex: 1; min-width: 0; }
+.liste .wer b { display: block; font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.liste .wer span { display: block; font-size: 14px; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.liste .kuerzel { font-family: var(--orbitron); font-weight: 700; font-size: 13px; letter-spacing: .08em; color: var(--hell); }
+.liste .nichts { padding: 26px 12px; color: rgba(255,255,255,.55); text-align: center; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+
+<body>
+<main class="app">
+
+  <header class="kopf">
+    <div class="marke">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0a5cff"/><stop offset="1" stop-color="#7fe0ff"/></linearGradient></defs>
+        <path d="M3 8 H14 Q18 8 21 12 L32 31 Q33.5 33 37 33" fill="none" stroke="url(#mg)" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M5 37 L36 3" fill="none" stroke="url(#mg)" stroke-width="3.4" stroke-linecap="round"/></svg>
+      <span>VORIX <b>CASH</b></span>
+    </div>
+    <button class="rund" id="neuLaden" type="button" aria-label="Kurse neu holen" title="Kurse neu holen">↻</button>
+  </header>
+
+  <section class="rechner" aria-label="Währungsrechner">
+    <div class="feld">
+      <small>DU HAST</small>
+      <div class="reihe">
+        <button class="wahl" id="vonKnopf" type="button" aria-label="Erste Währung wählen"><span class="flagge" id="vonFlagge"></span><span class="code" id="vonCode">EUR</span><span class="pfeil">▼</span></button>
+        <input class="zahl" id="betrag" type="text" inputmode="decimal" autocomplete="off" maxlength="16" value="10" aria-label="Betrag">
+      </div>
+      <div class="unter" id="vonName">Euro</div>
+    </div>
+
+    <button class="tausch" id="tausch" type="button" aria-label="Währungen tauschen" title="Tauschen">⇅</button>
+
+    <div class="feld">
+      <small>DU BEKOMMST</small>
+      <div class="reihe">
+        <button class="wahl" id="nachKnopf" type="button" aria-label="Zweite Währung wählen"><span class="flagge" id="nachFlagge"></span><span class="code" id="nachCode">USD</span><span class="pfeil">▼</span></button>
+        <output class="zahl" id="ergebnis" aria-live="polite">…</output>
+      </div>
+      <div class="unter" id="nachName">US-Dollar</div>
+    </div>
+
+    <div class="satz" id="satz">&nbsp;</div>
+    <div class="kurs" id="kurs">&nbsp;</div>
+    <div class="stand" id="stand"><i></i><span id="standText">Kurse werden geholt …</span></div>
+  </section>
+
+  <div class="chips" id="chips" aria-label="Schnell-Beträge"></div>
+
+  <div class="titel" id="blickTitel">AUF EINEN BLICK</div>
+  <div class="blick" id="blick"></div>
+
+  <a class="werbung" href="https://ibralox37.github.io/" target="_blank" rel="noopener">🎮 MEHR VORIX-SPIELE ↗</a>
+
+  <footer>
+    <p id="anzahlText">&nbsp;</p>
+    <p>Die Kurse sind Richtwerte und werden einmal am Tag erneuert. Banken und Wechselstuben rechnen etwas anders und nehmen oft eine Gebühr.</p>
+    <p>Kurse: <a href="https://github.com/fawazahmed0/exchange-api" target="_blank" rel="noopener">currency-api</a>, als Ersatz <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></p>
+    <p>© 2026 Ibralox37 / VORIX – WE CREATE GAMES</p>
+    <div id="selbsttest" hidden></div>
+  </footer>
+</main>
+
+<!-- Auswahl einer Währung -->
+<div class="auswahl" id="auswahl" hidden>
+  <div class="blatt" role="dialog" aria-modal="true" aria-labelledby="auswahlTitel">
+    <div class="blatt-kopf"><h2 id="auswahlTitel">WÄHRUNG WÄHLEN</h2><button class="rund" id="auswahlZu" type="button" aria-label="Schließen">✕</button></div>
+    <input class="suche" id="suche" type="search" placeholder="Suchen: Dollar, TRY, Türkei …" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Währung suchen">
+    <div class="liste" id="liste"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   VORIX CASH
+   ===================================================================== */
+const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPEICHER = 'vorixCash';
+const $ = id => document.getElementById(id);
+
+/* ---------- Die Währungen: Kürzel und das Land für die Flagge ----------
+   Namen auf Deutsch holt sich die App vom Browser (Intl.DisplayNames).
+   Gezeigt werden nur Währungen, für die es heute auch einen Kurs gibt. */
+const LISTE = 'AED:AE AFN:AF ALL:AL AMD:AM AOA:AO ARS:AR AUD:AU AWG:AW AZN:AZ BAM:BA BBD:BB BDT:BD BHD:BH BIF:BI BMD:BM BND:BN BOB:BO BRL:BR BSD:BS BTN:BT BWP:BW BYN:BY BZD:BZ CAD:CA CDF:CD CHF:CH CLP:CL CNY:CN COP:CO CRC:CR CUP:CU CVE:CV CZK:CZ DJF:DJ DKK:DK DOP:DO DZD:DZ EGP:EG ERN:ER ETB:ET EUR:EU FJD:FJ FKP:FK GBP:GB GEL:GE GHS:GH GIP:GI GMD:GM GNF:GN GTQ:GT GYD:GY HKD:HK HNL:HN HTG:HT HUF:HU IDR:ID ILS:IL INR:IN IQD:IQ IRR:IR ISK:IS JMD:JM JOD:JO JPY:JP KES:KE KGS:KG KHR:KH KMF:KM KPW:KP KRW:KR KWD:KW KYD:KY KZT:KZ LAK:LA LBP:LB LKR:LK LRD:LR LSL:LS LYD:LY MAD:MA MDL:MD MGA:MG MKD:MK MMK:MM MNT:MN MOP:MO MRU:MR MUR:MU MVR:MV MWK:MW MXN:MX MYR:MY MZN:MZ NAD:NA NGN:NG NIO:NI NOK:NO NPR:NP NZD:NZ OMR:OM PAB:PA PEN:PE PGK:PG PHP:PH PKR:PK PLN:PL PYG:PY QAR:QA RON:RO RSD:RS RUB:RU RWF:RW SAR:SA SBD:SB SCR:SC SDG:SD SEK:SE SGD:SG SHP:SH SLE:SL SOS:SO SRD:SR SSP:SS STN:ST SYP:SY SZL:SZ THB:TH TJS:TJ TMT:TM TND:TN TOP:TO TRY:TR TTD:TT TWD:TW TZS:TZ UAH:UA UGX:UG USD:US UYU:UY UZS:UZ VES:VE VND:VN VUV:VU WST:WS XAF:-- XCD:-- XCG:CW XOF:-- XPF:PF YER:YE ZAR:ZA ZMW:ZM ZWG:ZW';
+// Währungen, die mehreren Ländern gehören: eigenes Zeichen und eigener Ort
+const SONDER = { XAF: ['🌍', 'Zentralafrika'], XOF: ['🌍', 'Westafrika'], XCD: ['🏝️', 'Ostkaribik'] };
+// Falls der Browser einen ganz neuen Namen noch nicht kennt
+const ERSATZ_NAMEN = { ZWG: 'Simbabwe-Gold', XCG: 'Karibischer Gulden', SLE: 'Sierra-leonischer Leone', VES: 'Venezolanischer Bolívar', MRU: 'Mauretanischer Ouguiya', STN: 'São-toméischer Dobra' };
+const BELIEBT = ['EUR', 'USD', 'TRY', 'GBP', 'CHF', 'JPY', 'CAD', 'AUD', 'CNY', 'PLN', 'SEK', 'NOK', 'DKK', 'AED', 'SAR', 'EGP', 'MAD', 'INR', 'BRL', 'MXN', 'KRW', 'THB'];
+const SCHNELL = [1, 5, 10, 20, 50, 100, 500, 1000];
+
+let nameWaehrung = c => ERSATZ_NAMEN[c] || c, nameLand = () => '';
+try {
+  const w = new Intl.DisplayNames(['de'], { type: 'currency' });
+  nameWaehrung = c => { try { const n = w.of(c); return (n && n !== c) ? n : (ERSATZ_NAMEN[c] || c); } catch (e) { return ERSATZ_NAMEN[c] || c; } };
+} catch (e) { /* sehr alter Browser: dann stehen die Kürzel da */ }
+try {
+  const l = new Intl.DisplayNames(['de'], { type: 'region' });
+  nameLand = r => { try { const n = l.of(r); return (n && n !== r) ? n : ''; } catch (e) { return ''; } };
+} catch (e) { /* dann ohne Ländernamen */ }
+
+const flaggeAus = land => String.fromCodePoint(...[...land].map(b => 0x1F1E6 + b.charCodeAt(0) - 65));
+const ALLE = LISTE.split(' ').map(eintrag => {
+  const [code, land] = eintrag.split(':');
+  const sonder = SONDER[code];
+  return { code, flagge: sonder ? sonder[0] : flaggeAus(land), kurz: sonder ? code.slice(0, 2) : land,
+           name: nameWaehrung(code), ort: sonder ? sonder[1] : nameLand(land) };
+});
+const NACH_CODE = {}; ALLE.forEach(w => { NACH_CODE[w.code] = w; });
+
+// Windows zeigt keine Flaggen-Emojis, sondern zwei Buchstaben. Dann sieht das Kästchen anders aus.
+(function flaggenPruefen() {
+  try {
+    const c = document.createElement('canvas').getContext('2d'); c.font = '32px sans-serif';
+    if (c.measureText('🇩🇪').width > c.measureText('🇩').width * 1.6) document.body.classList.add('keine-flaggen');
+  } catch (e) { /* egal */ }
+})();
+function flaggeSetzen(feld, w) { feld.textContent = document.body.classList.contains('keine-flaggen') ? w.kurz : w.flagge; }
+
+/* ---------- Merkzettel im Browser ---------- */
+function merkLesen() { try { return JSON.parse(localStorage.getItem(SPEICHER)) || {}; } catch (e) { return {}; } }
+function merkSchreiben(neu) { try { localStorage.setItem(SPEICHER, JSON.stringify(Object.assign(merkLesen(), neu))); } catch (e) { /* privater Modus: macht nichts */ } }
+
+/* ---------- Zahlen lesen und schreiben ---------- */
+// Versteht 10 · 10,5 · 10.5 · 1.000 · 1.000,50
+function zahlLesen(text) {
+  let s = String(text == null ? '' : text).replace(/[^0-9.,]/g, '');
+  if (!s) return 0;
+  const p = s.lastIndexOf('.'), k = s.lastIndexOf(',');
+  if (p >= 0 && k >= 0) {
+    const dez = Math.max(p, k);
+    s = s.slice(0, dez).replace(/[.,]/g, '') + '.' + s.slice(dez + 1).replace(/[.,]/g, '');
+  } else if (k >= 0) {
+    const t = s.split(','); s = t.length === 2 ? t[0] + '.' + t[1] : t.join('');
+  } else if (p >= 0) {
+    if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    else { const t = s.split('.'); s = t.length === 2 ? s : t.join(''); }
+  }
+  const v = parseFloat(s);
+  return (isFinite(v) && v >= 0) ? Math.min(v, 1e12) : 0;
+}
+// Geld-Betrag: ab 1 immer zwei Stellen, darunter mehr, damit kleine Werte nicht zu 0,00 werden
+function geld(v) {
+  if (!isFinite(v)) return '–';
+  const a = Math.abs(v), stellen = (a >= 1 || a === 0) ? 2 : a >= 0.01 ? 4 : 6;
+  return v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: stellen });
+}
+const glatt = v => v.toLocaleString('de-DE', { maximumFractionDigits: 2 });
+function kursText(r) {
+  if (!isFinite(r) || r <= 0) return '–';
+  return r >= 1 ? r.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: r >= 100 ? 2 : 4 })
+               : r.toLocaleString('de-DE', { maximumSignificantDigits: 5 });
+}
+const datumText = iso => { const t = String(iso || '').split('-'); return t.length === 3 ? t[2] + '.' + t[1] + '.' + t[0] : '?'; };
+
+/* ---------- Kurse holen: drei Quellen nacheinander, alle kostenlos und ohne Anmeldung ---------- */
+const grossKeys = o => { const r = {}; for (const k in o) if (typeof o[k] === 'number' && o[k] > 0) r[k.toUpperCase()] = o[k]; return r; };
+const QUELLEN = [
+  { name: 'currency-api', url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json', lesen: j => ({ datum: j.date, werte: grossKeys(j.eur) }) },
+  { name: 'currency-api', url: 'https://latest.currency-api.pages.dev/v1/currencies/eur.json', lesen: j => ({ datum: j.date, werte: grossKeys(j.eur) }) },
+  { name: 'ExchangeRate-API', url: 'https://open.er-api.com/v6/latest/EUR', lesen: j => ({ datum: new Date(j.time_last_update_unix * 1000).toISOString().slice(0, 10), werte: grossKeys(j.rates) }) },
+];
+async function kurseHolen() {
+  for (const q of QUELLEN) {
+    try {
+      const stopp = new AbortController(), wecker = setTimeout(() => stopp.abort(), 9000);
+      const antwort = await fetch(q.url, { signal: stopp.signal, cache: 'no-store' });
+      clearTimeout(wecker);
+      if (!antwort.ok) continue;
+      const d = q.lesen(await antwort.json());
+      if (d && d.werte && d.werte.USD > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d.datum)) { d.werte.EUR = 1; d.quelle = q.name; return d; }
+    } catch (e) { /* nächste Quelle versuchen */ }
+  }
+  return null;
+}
+
+/* ---------- Zustand ---------- */
+const merk = merkLesen();
+let kurse = (merk.kurse && merk.kurse.werte && merk.kurse.werte.USD > 0) ? merk.kurse : null;   // { datum, werte: { USD: 1.08, … }, quelle }
+let von = NACH_CODE[merk.von] ? merk.von : 'EUR', nach = NACH_CODE[merk.nach] ? merk.nach : 'USD';
+let standArt = kurse ? 'alt' : 'laden';     // laden | frisch | alt | fehler
+let verfuegbar = [];                         // Währungen, für die es einen Kurs gibt
+
+const feldBetrag = $('betrag'), ausgabe = $('ergebnis');
+if (typeof merk.betrag === 'string' && merk.betrag) feldBetrag.value = merk.betrag;
+
+const hatKurs = code => !!(kurse && kurse.werte[code] > 0);
+const rechne = (betrag, a, b) => betrag * kurse.werte[b] / kurse.werte[a];
+
+/* ---------- Anzeige ---------- */
+let gezeigt = 0, laufRaf = 0;
+function ergebnisZeigen(ziel) {
+  cancelAnimationFrame(laufRaf);
+  const fertig = geld(ziel);
+  ausgabe.className = 'zahl' + (fertig.length > 14 ? ' winzig' : fertig.length > 10 ? ' klein' : '');
+  if (RUHIG || !isFinite(gezeigt)) { gezeigt = ziel; ausgabe.textContent = fertig; return; }
+  const start = gezeigt, t0 = performance.now();
+  (function schritt(t) {
+    const p = Math.min(1, (t - t0) / 260), e = 1 - Math.pow(1 - p, 3);
+    gezeigt = start + (ziel - start) * e;
+    ausgabe.textContent = p < 1 ? geld(gezeigt) : fertig;
+    if (p < 1) laufRaf = requestAnimationFrame(schritt); else gezeigt = ziel;
+  })(t0);
+}
+
+function zeigen() {
+  const a = NACH_CODE[von], b = NACH_CODE[nach];
+  flaggeSetzen($('vonFlagge'), a); $('vonCode').textContent = a.code; $('vonName').textContent = a.name + (a.ort ? ' · ' + a.ort : '');
+  flaggeSetzen($('nachFlagge'), b); $('nachCode').textContent = b.code; $('nachName').textContent = b.name + (b.ort ? ' · ' + b.ort : '');
+  const stand = $('stand'), text = $('standText');
+  stand.className = 'stand' + (standArt === 'frisch' ? ' frisch' : standArt === 'fehler' ? ' fehler' : '');
+
+  if (!kurse || !hatKurs(von) || !hatKurs(nach)) {
+    ausgabe.textContent = '…'; $('satz').innerHTML = '&nbsp;'; $('kurs').innerHTML = '&nbsp;'; $('blick').textContent = '';
+    text.textContent = standArt === 'fehler' ? 'Keine Kurse bekommen. Ist das Internet an? Tipp oben auf ↻.' : 'Kurse werden geholt …';
+    return;
+  }
+  const betrag = zahlLesen(feldBetrag.value), ergebnis = rechne(betrag, von, nach);
+  ergebnisZeigen(ergebnis);
+  const satz = $('satz'); satz.textContent = '';
+  satz.append(glatt(betrag) + ' ' + a.name + ' = ');
+  const fett = document.createElement('b'); fett.textContent = geld(ergebnis) + ' ' + b.name; satz.append(fett);
+  $('kurs').textContent = '1 ' + von + ' = ' + kursText(rechne(1, von, nach)) + ' ' + nach;
+  text.textContent = (standArt === 'frisch' ? 'Kurse vom ' : standArt === 'laden' ? 'Neue Kurse werden geholt … bisher vom ' : standArt === 'fehler' ? 'Kein Internet. Gemerkte Kurse vom ' : 'Gemerkte Kurse vom ') + datumText(kurse.datum);
+
+  // Auf einen Blick: der Betrag in den beliebtesten anderen Währungen
+  $('blickTitel').textContent = glatt(betrag) + ' ' + von + ' AUF EINEN BLICK';
+  const blick = $('blick'); blick.textContent = '';
+  BELIEBT.filter(c => c !== von && c !== nach && hatKurs(c)).slice(0, 6).forEach((c, i) => {
+    const w = NACH_CODE[c], knopf = document.createElement('button');
+    knopf.type = 'button'; knopf.style.setProperty('--verz', (i * 0.04) + 's'); knopf.setAttribute('aria-label', w.name + ' als zweite Währung nehmen');
+    const fl = document.createElement('span'); fl.className = 'flagge'; flaggeSetzen(fl, w);
+    const wer = document.createElement('span'); wer.className = 'wer';
+    const k = document.createElement('b'); k.textContent = w.code; const n = document.createElement('span'); n.textContent = w.name; wer.append(k, n);
+    const wert = document.createElement('span'); wert.className = 'wert'; wert.textContent = geld(rechne(betrag, von, c));
+    knopf.append(fl, wer, wert);
+    knopf.addEventListener('click', () => { nach = c; merkSchreiben({ nach }); zeigen(); scrollTo({ top: 0, behavior: RUHIG ? 'auto' : 'smooth' }); });
+    blick.append(knopf);
+  });
+}
+
+function verfuegbarRechnen() {
+  verfuegbar = ALLE.filter(w => hatKurs(w.code)).sort((x, y) => x.name.localeCompare(y.name, 'de'));
+  $('anzahlText').textContent = verfuegbar.length ? verfuegbar.length + ' Währungen aus aller Welt' : ' ';
+  if (kurse) { if (!hatKurs(von)) von = 'EUR'; if (!hatKurs(nach)) nach = 'USD'; }
+}
+
+async function laden() {
+  const knopf = $('neuLaden'); knopf.classList.add('dreht');
+  standArt = kurse ? 'laden' : 'laden'; zeigen();
+  const neu = await kurseHolen();
+  knopf.classList.remove('dreht');
+  if (neu) { kurse = neu; standArt = 'frisch'; merkSchreiben({ kurse: neu, geholt: Date.now() }); }
+  else standArt = 'fehler';
+  verfuegbarRechnen(); zeigen();
+  return !!neu;
+}
+
+/* ---------- Eingaben ---------- */
+feldBetrag.addEventListener('input', () => { merkSchreiben({ betrag: feldBetrag.value }); zeigen(); });
+feldBetrag.addEventListener('focus', () => { try { feldBetrag.select(); } catch (e) {} });
+let drehung = 0;
+$('tausch').addEventListener('click', () => {
+  [von, nach] = [nach, von]; merkSchreiben({ von, nach });
+  drehung += 180; $('tausch').style.transform = 'rotate(' + drehung + 'deg)';
+  zeigen();
+});
+$('neuLaden').addEventListener('click', () => { laden(); });
+SCHNELL.forEach(v => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = v.toLocaleString('de-DE');
+  b.addEventListener('click', () => { feldBetrag.value = String(v); merkSchreiben({ betrag: feldBetrag.value }); zeigen(); });
+  $('chips').append(b);
+});
+
+/* ---------- Auswahl-Blatt ---------- */
+const auswahl = $('auswahl'), liste = $('liste'), suche = $('suche');
+let ziel = 'von';
+const schlicht = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function zeileBauen(w) {
+  const knopf = document.createElement('button'); knopf.type = 'button';
+  knopf.dataset.suche = schlicht(w.code + ' ' + w.name + ' ' + w.ort);
+  if (w.code === (ziel === 'von' ? von : nach)) knopf.classList.add('gewaehlt');
+  const fl = document.createElement('span'); fl.className = 'flagge'; flaggeSetzen(fl, w);
+  const wer = document.createElement('span'); wer.className = 'wer';
+  const n = document.createElement('b'); n.textContent = w.name; const o = document.createElement('span'); o.textContent = w.ort || w.code; wer.append(n, o);
+  const k = document.createElement('span'); k.className = 'kuerzel'; k.textContent = w.code;
+  knopf.append(fl, wer, k);
+  knopf.addEventListener('click', () => waehlen(w.code));
+  return knopf;
+}
+function listeBauen(frage) {
+  liste.textContent = '';
+  const f = schlicht(frage.trim());
+  if (!f) {
+    const kopf1 = document.createElement('h3'); kopf1.textContent = 'BELIEBT'; liste.append(kopf1);
+    BELIEBT.filter(hatKurs).forEach(c => liste.append(zeileBauen(NACH_CODE[c])));
+    const kopf2 = document.createElement('h3'); kopf2.textContent = 'ALLE ' + verfuegbar.length + ' WÄHRUNGEN'; liste.append(kopf2);
+  }
+  let treffer = 0;
+  verfuegbar.forEach(w => { if (!f || schlicht(w.code + ' ' + w.name + ' ' + w.ort).includes(f)) { liste.append(zeileBauen(w)); treffer++; } });
+  if (!treffer) { const leer = document.createElement('div'); leer.className = 'nichts'; leer.textContent = 'Nichts gefunden. Probier das Kürzel (zum Beispiel USD) oder das Land.'; liste.append(leer); }
+  liste.scrollTop = 0;
+}
+function auswahlAuf(welche) {
+  if (!verfuegbar.length) return;
+  ziel = welche; suche.value = '';
+  $('auswahlTitel').textContent = welche === 'von' ? 'ERSTE WÄHRUNG' : 'ZWEITE WÄHRUNG';
+  listeBauen(''); auswahl.hidden = false; document.body.style.overflow = 'hidden';
+  if (matchMedia('(pointer: fine)').matches) suche.focus();    // am Handy nicht sofort die Tastatur aufklappen
+}
+function auswahlZu() { auswahl.hidden = true; document.body.style.overflow = ''; }
+function waehlen(code) {
+  if (ziel === 'von') { if (code === nach) nach = von; von = code; } else { if (code === von) von = nach; nach = code; }
+  merkSchreiben({ von, nach }); auswahlZu(); zeigen();
+}
+$('vonKnopf').addEventListener('click', () => auswahlAuf('von'));
+$('nachKnopf').addEventListener('click', () => auswahlAuf('nach'));
+$('auswahlZu').addEventListener('click', auswahlZu);
+auswahl.addEventListener('click', e => { if (e.target === auswahl) auswahlZu(); });
+suche.addEventListener('input', () => listeBauen(suche.value));
+addEventListener('keydown', e => { if (e.key === 'Escape' && !auswahl.hidden) auswahlZu(); });
+
+/* ---------- Start ---------- */
+verfuegbarRechnen(); zeigen();
+laden().then(selbsttest);
+
+/* ---------- Selbsttest: index.html?selbsttest ---------- */
+function selbsttest(geladen) {
+  if (!new URLSearchParams(location.search).has('selbsttest')) return;
+  const zeilen = []; let gut = 0, alle = 0;
+  const pruef = (name, ist, soll) => { alle++; const ok = ist === soll; if (ok) gut++; else zeilen.push('FALSCH ' + name + ': ' + ist + ' statt ' + soll); };
+  pruef('10', zahlLesen('10'), 10); pruef('10,5', zahlLesen('10,5'), 10.5); pruef('10.5', zahlLesen('10.5'), 10.5);
+  pruef('1.000', zahlLesen('1.000'), 1000); pruef('1.000,50', zahlLesen('1.000,50'), 1000.5); pruef('1,000.50', zahlLesen('1,000.50'), 1000.5);
+  pruef('leer', zahlLesen(''), 0); pruef('abc', zahlLesen('abc'), 0); pruef('-5', zahlLesen('-5'), 5); pruef('12 €', zahlLesen('12 €'), 12);
+  pruef('geld 10.856', geld(10.856), '10,86'); pruef('geld 1234.5', geld(1234.5), '1.234,50'); pruef('geld 0.5', geld(0.5), '0,50'); pruef('geld 0.00123', geld(0.00123), '0,00123');
+  pruef('Kurse geladen', !!geladen, true);
+  if (kurse) {
+    pruef('EUR nach EUR', rechne(10, 'EUR', 'EUR'), 10);
+    pruef('hin und zurück', Math.abs(rechne(rechne(10, 'EUR', 'USD'), 'USD', 'EUR') - 10) < 1e-9, true);
+    pruef('USD nach TRY über EUR', Math.abs(rechne(1, 'USD', 'TRY') - kurse.werte.TRY / kurse.werte.USD) < 1e-9, true);
+    pruef('Kurs sinnvoll', kurse.werte.USD > 0.5 && kurse.werte.USD < 2, true);
+    pruef('mindestens 140 Währungen', verfuegbar.length >= 140, true);
+    pruef('alle haben einen Namen', verfuegbar.every(w => w.name && w.name.length > 1), true);
+    pruef('Beliebte alle da', BELIEBT.every(hatKurs), true);
+  }
+  const ohne = ALLE.filter(w => !hatKurs(w.code)).map(w => w.code), ohneName = verfuegbar.filter(w => w.name === w.code).map(w => w.code);
+  const feld = $('selbsttest'); feld.hidden = false; feld.dataset.gut = String(gut === alle);
+  feld.textContent = 'Selbsttest: ' + gut + ' von ' + alle + ' richtig · ' + verfuegbar.length + ' Währungen · Kurse vom ' + (kurse ? kurse.datum + ' (' + kurse.quelle + ')' : '–') +
+    ' · 10 EUR = ' + (kurse ? geld(rechne(10, 'EUR', 'USD')) : '–') + ' USD' +
+    (ohne.length ? '\nOhne Kurs (werden nicht gezeigt): ' + ohne.join(', ') : '') + (ohneName.length ? '\nOhne deutschen Namen: ' + ohneName.join(', ') : '') +
+    (zeilen.length ? '\n' + zeilen.join('\n') : '');
+}
+</script>
+</body>
+</html>
